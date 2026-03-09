@@ -3,7 +3,7 @@
 }
 
 .menu , .infoBtn {
-    width: 70%;
+    width: 100%;
     display: flex;
     margin: auto;
     justify-content: center;
@@ -13,6 +13,7 @@
     padding: 10px;
     border-radius: 8px;
 }
+
 .menu button, .infoBtn{
    padding: 1.3em 3em;
   font-size: 12px;
@@ -29,8 +30,20 @@
   outline: none;
   margin-left: 20px;
 }
+.menu button.logOutBtn{
+    background-color: #8b2a2a;
+}
+.menu button.active{
+    background-color: #7c7c7c;
+    box-shadow: 0px 15px 20px rgba(92, 92, 92, 0.4);
+}
+.menu button.logOutBtn:hover{
+  background-color: #b33a3a;
+  box-shadow: 0px 15px 20px rgba(180, 50, 50, 0.4);
+}
+
 .menu button:hover , .infoBtn:hover {
- background-color: #7c7c7c;
+  background-color: #7c7c7c;
   box-shadow: 0px 15px 20px rgba(92, 92, 92, 0.4);
   color: #fff;
   transform: translateY(-7px);

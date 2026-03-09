@@ -2,21 +2,22 @@
 <div class="text">
 </div>
 <h1 class="ListTitle">Your Anime List</h1>
-<div class="menu">
-<button (click)="setFilter('all')" >Whole Anime List</button>
-<button (click)="setFilter('completed')">Completed</button>
-<button (click)="setFilter('dropped')">Dropped</button>
-<button (click)="setFilter('watching')">Watching</button>
-<button (click)="setFilter('on_hold')">On-Hold</button>
-<button (click)="setFilter('plan_to_watch')">Plan to Watch</button>
-<button  (click)="logOut()">Log Out</button>
-</div>
 <div class="search-div">
 <input class="searchBox"type="text" placeholder="Search..." (input)="onSearch($event)">
 </div>
 <div class="anime-list">
+<div class="menu">
+<button (click)="setFilter('all')" [ngClass]="{'active':currentFilter() === 'all'}">Whole Anime List</button>
+<button (click)="setFilter('completed')" [ngClass]="{'active':currentFilter() === 'completed'}">Completed</button>
+<button (click)="setFilter('dropped')" [ngClass]="{'active':currentFilter() === 'dropped'}">Dropped</button>
+<button (click)="setFilter('watching')" [ngClass]="{'active':currentFilter() === 'watching'}">Watching</button>
+<button (click)="setFilter('on_hold')" [ngClass]="{'active':currentFilter() === 'on_hold'}">On-Hold</button>
+<button (click)="setFilter('plan_to_watch')" [ngClass]="{'active':currentFilter() === 'plan_to_watch'}">Plan to Watch</button>
+<button (click)="logOut()" class="logOutBtn">Log Out</button>
+</div>
 
 @for (list of animeList(); track list.node.id){
+    
     <div class="AnimeCard" (click)="getInfo(list.node.id)"><img [src]="list.node.main_picture.medium"/><div class="AnimeInfo"><p>{{list.node.title}}</p> <p>Status:
         @if (list.list_status.status == "plan_to_watch"){
             plan to watch
@@ -44,9 +45,10 @@
      @if (isModalVisible){
     <app-modal (close)="hideModal()"></app-modal>
     }
-}@else
+}
+@else
 {
-    <div>No anime here.</div>
+    <h1>No anime here.</h1>
 }
 </div> 
 </div>

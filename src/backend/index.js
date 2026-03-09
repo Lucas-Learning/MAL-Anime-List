@@ -1,7 +1,7 @@
 import express from 'express';
 import crypto from 'crypto';
 import sqlite3 from 'sqlite3';
-import { execute,executeInsert, fetchAll, fetchFirst } from './sql.js';
+import { execute,executeInsert, fetchFirst } from './sql.js';
 import rateLimit from 'express-rate-limit'
 import 'dotenv/config';
 import cors from 'cors';

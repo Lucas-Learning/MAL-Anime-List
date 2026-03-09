@@ -1,13 +1,14 @@
-import { Component, signal, OnInit, Input } from '@angular/core';
+import { Component, signal, OnInit, } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth-service';
 import { Modal } from "../modal/modal";
 import { filter } from 'rxjs';
+import { NgClass } from '@angular/common';
 
 
 @Component({
   selector: 'app-main-page',
-  imports: [Modal],
+  imports: [Modal, NgClass],
   templateUrl: './main-page.html',
   styleUrl: './main-page.css',
 })
