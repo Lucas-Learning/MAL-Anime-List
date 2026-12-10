@@ -1,4 +1,4 @@
-import { Component, signal, OnInit, } from '@angular/core';
+import { Component, signal, OnInit, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth-service';
 import { Modal } from "../modal/modal";
@@ -18,7 +18,7 @@ export class MainPage implements OnInit {
 
   //Signals
   statusUpdating = signal<string>('');
-  animeList = signal<any[]>([]);
+  searchTerm = signal<string>('');
   idCheck = signal<number>(0);
   deletedId = signal<number>(0);
   fullAnimeList = signal<any[]>([]);
@@ -26,6 +26,18 @@ export class MainPage implements OnInit {
   currentFilter = signal<'all' | 'completed' | 'watching' | 'on_hold' | 'dropped' | 'plan_to_watch'>('all');
   animeCache = signal<Record<number, any>>({});
   isModalVisible = false;
+  animeList = computed(() => {
+    let list = this.fullAnimeList();
+    const filter = this.currentFilter();
+    const search = this.searchTerm();
+    if (filter !== 'all'){
+      list = list.filter(anime => anime.list_status.status === filter);
+    }
+    if (search !== ''){
+      list = list.filter(anime => anime.node.title.toLowerCase().includes(search));
+    }
+    return list;
+  })
 
   ngOnInit() {
     const sessionId = this.authService.getSessionId();
@@ -41,7 +53,6 @@ export class MainPage implements OnInit {
     }).subscribe({ 
       next: (AnimeData) => {
         this.fullAnimeList.set(AnimeData.data);
-        this.setFilter('all');
       },  
       error: (error) => console.error(error)
   });
@@ -78,7 +89,6 @@ export class MainPage implements OnInit {
       }).subscribe({ 
         next: (AnimeData) => {
           this.fullAnimeList.set(AnimeData.data);
-          this.setFilter('all');
       },
       error: (error) => console.error(error)
   });
@@ -88,7 +98,7 @@ export class MainPage implements OnInit {
   onSearch(event: Event){
     const input = event.target as HTMLInputElement;
     const filter = input.value.toLowerCase();
-    this.animeList.set(this.fullAnimeList().filter(anime => anime.node.title.toLowerCase().includes(filter)));
+    this.searchTerm.set(filter);
   }
 
   logOut(){
@@ -99,12 +109,7 @@ export class MainPage implements OnInit {
   //Maybe look into computed function that returns a signal instead
   setFilter(filter: 'all' | 'completed' | 'watching' | 'on_hold' | 'dropped' | 'plan_to_watch') {
     this.currentFilter.set(filter);
-    if (filter === 'all') {
-      this.animeList.set(this.fullAnimeList());
-      return;
     }
-    this.animeList.set(this.fullAnimeList().filter(a => a.list_status.status === filter));
-  }
   getInfo(id: number){
     const cached = this.animeCache()[id];
     if (cached) {
@@ -118,6 +123,7 @@ export class MainPage implements OnInit {
     console.error("No session ID found!");
     return;
     }
+    this.animeInfo.set(null);
     //Sends the id needed for the get request and sends back the data for the anime with that id
     this.http.post<any>("http://localhost:3000/myanimelist/info",{id},{
       headers: {
@@ -169,16 +175,13 @@ export class MainPage implements OnInit {
     }).subscribe({ 
       next: (AnimeData) => {
         this.fullAnimeList.set(AnimeData.data);
-        this.setFilter(this.currentFilter());
+        //this.setFilter(this.currentFilter());
       },
       error: (error) => console.error(error)
   });
       },
       error: (error) => console.error(error)
     })
-  }
-  searchFilter(filter: string){
-    this.animeList.set(this.fullAnimeList().filter(a => a.list === filter));
   }
   addToWatchLater(id: number){
     const sessionId = this.authService.getSessionId();
@@ -205,7 +208,6 @@ export class MainPage implements OnInit {
       }).subscribe({ 
         next: (AnimeData) => {
         this.fullAnimeList.set(AnimeData.data);
-        this.setFilter('all');
       },
       error: (error) => console.error(error)
       });

@@ -1,25 +1,25 @@
 <div class="modal" (click)="closeModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
-        <!-- MAKE A LOAD TEMPLATE PLEASE-->
-        <h2>{{mainPage.animeInfo().title}}</h2>
-        <img [src]="mainPage.animeInfo().pictures[0].medium" class="AnimeCard"/>
+         @if (mainPage.animeInfo(); as info){
+             <h2>{{info.title}}</h2>
+        <img [src]="info.pictures[0].medium" class="AnimeCard"/>
         <div>
         
         <h2>Status: @for (item of mainPage.fullAnimeList(); track item.node.id ){
-            @if (item.list_status.status == "plan_to_watch" && item.node.id == mainPage.animeInfo().id){
+            @if (item.list_status.status == "plan_to_watch" && item.node.id == info.id){
                 plan to watch
             }
-            @else if (item.list_status.status == "on_hold" && item.node.id == mainPage.animeInfo().id) {
+            @else if (item.list_status.status == "on_hold" && item.node.id == info.id) {
                 on hold
             }
-            @else if (item.node.id == mainPage.animeInfo().id) {
+            @else if (item.node.id == info.id) {
                 {{item.list_status.status}}
             }
         }
         </h2>
         <h2>
          Score: @for (item of mainPage.fullAnimeList(); track item.node.id){
-            @if (item.node.id == mainPage.animeInfo().id){
+            @if (item.node.id == info.id){
                 @if (item.list_status.score == 0){
                     N/A
                 }
@@ -31,41 +31,45 @@
         </h2>
         
         @if(isScorePopupVisible ){
-        <app-score-popup (submitScore)="mainPage.updateWatchingStatus(mainPage.animeInfo().id, mainPage.statusUpdating(), $event, 0)" (close)="hideScorePopup()"></app-score-popup>
+        <app-score-popup (submitScore)="mainPage.updateWatchingStatus(info.id, mainPage.statusUpdating(), $event, 0)" (close)="hideScorePopup()"></app-score-popup>
         }
 
         <button class="infoBtn" (click)="showScorePopup('completed')">Completed</button>
         <button class="infoBtn" (click)="showScorePopup('watching')">Watching</button>
         <button class="infoBtn" (click)="showScorePopup('on_hold')">On-Hold</button>
         <button class="infoBtn" (click)="showScorePopup('dropped')">Dropped</button>
-        <button class="infoBtn" (click)="mainPage.removeFromList(mainPage.animeInfo().id)" (click)="showPopup()">Remove from list</button>
+        <button class="infoBtn" (click)="mainPage.removeFromList(info.id)" (click)="showPopup()">Remove from list</button>
         
         @if (isPopupVisible){
         <app-popup (close)="hidePopup()"></app-popup>
         }
         </div>
-        <p>{{mainPage.animeInfo().synopsis}}</p>
-        <span><h2>Rank: #{{mainPage.animeInfo().rank}} Popularity: #{{mainPage.animeInfo().popularity}}</h2></span> 
-        <h3>Media: {{mainPage.animeInfo().media_type}}</h3>
-        <h3>Studio: {{mainPage.animeInfo().studios[0].name}}</h3>
+        <p>{{info.synopsis}}</p>
+        <span><h2>Rank: #{{info.rank}} Popularity: #{{info.popularity}}</h2></span> 
+        <h3>Media: {{info.media_type}}</h3>
+        <h3>Studio: {{info.studios[0].name}}</h3>
         <h3>Genres:
-        @for (item of mainPage.animeInfo().genres; track item.id ){
+        @for (item of info.genres; track item.id ){
             <span>{{item.name}}, </span>
         }
     </h3>
         <h3>Recommendations</h3>
-        @for (item of mainPage.animeInfo().recommendations; track item.node.id){
+        @for (item of info.recommendations; track item.node.id){
             <div class="Recommendations">
                 <h2>{{item.node.title}}</h2>
                 <img [src]="item.node.main_picture.medium"  class="AnimeCardSmall"/>
             </div>
             <button class="infoBtn" (click)="mainPage.addToWatchLater(item.node.id)" (click)="showPopup()">Add to plan to watch</button>
+            }
             @if (isPopupVisible){
     <app-popup (close)="hidePopup()"></app-popup>
-            }
         }
         <br>
         <br>
+         }
+         @else {
+            <h1>Loading...</h1>
+         }
         <button (click)="closeModal()">Close</button>
     </div>
 </div>
