@@ -249,18 +249,21 @@ app.post("/myanimelist/update-status", async (req,res) =>{
     }
     const accessToken = session.access_token;
     try{
+        const new_body = new URLSearchParams({
+            status: filter,
+            score: score,
+        })
+        if (num_watched_episodes !== undefined) {
+            new_body.append('num_watched_episodes', num_watched_episodes.toString());
+        }
         const response = await fetch(`https://api.myanimelist.net/v2/anime/${id}/my_list_status`, {
             method: "PUT",
             headers: {
                 "Authorization": `Bearer ${accessToken}`,
                 "Content-Type": "application/x-www-form-urlencoded",
             },
-            body: new URLSearchParams({
-                status: filter,
-                score: score,
-                num_watched_episodes: num_watched_episodes
-            })
-            
+            body: new_body
+        
         });
         const data = await response.json();
         res.json(data);

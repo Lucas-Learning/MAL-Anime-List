@@ -2,7 +2,7 @@
     <div class="modal-content" (click)="$event.stopPropagation()">
          @if (mainPage.animeInfo(); as info){
              <h2>{{info.title}}</h2>
-        <img [src]="info.pictures[0].medium" class="AnimeCard"/>
+        <img [src]="info.pictures?.[0]?.medium" class="AnimeCard"/>
         <div>
         
         <h2>Status: @for (item of mainPage.fullAnimeList(); track item.node.id ){
@@ -31,18 +31,15 @@
         </h2>
         
         @if(isScorePopupVisible ){
-        <app-score-popup (submitScore)="mainPage.updateWatchingStatus(info.id, mainPage.statusUpdating(), $event, 0)" (close)="hideScorePopup()"></app-score-popup>
+        <app-score-popup (submitScore)="mainPage.updateWatchingStatus(info.id, mainPage.statusUpdating(), $event)" (close)="hideScorePopup()"></app-score-popup>
         }
 
         <button class="infoBtn" (click)="showScorePopup('completed')">Completed</button>
         <button class="infoBtn" (click)="showScorePopup('watching')">Watching</button>
         <button class="infoBtn" (click)="showScorePopup('on_hold')">On-Hold</button>
         <button class="infoBtn" (click)="showScorePopup('dropped')">Dropped</button>
-        <button class="infoBtn" (click)="mainPage.removeFromList(info.id)" (click)="showPopup()">Remove from list</button>
+        <button class="infoBtn" (click)="mainPage.removeFromList(info.id)">Remove from list</button>
         
-        @if (isPopupVisible){
-        <app-popup (close)="hidePopup()"></app-popup>
-        }
         </div>
         <p>{{info.synopsis}}</p>
         <span><h2>Rank: #{{info.rank}} Popularity: #{{info.popularity}}</h2></span> 
@@ -57,18 +54,18 @@
         @for (item of info.recommendations; track item.node.id){
             <div class="Recommendations">
                 <h2>{{item.node.title}}</h2>
-                <img [src]="item.node.main_picture.medium"  class="AnimeCardSmall"/>
+                <img [src]="item.node.main_picture?.medium"  class="AnimeCardSmall"/>
             </div>
-            <button class="infoBtn" (click)="mainPage.addToWatchLater(item.node.id)" (click)="showPopup()">Add to plan to watch</button>
+            <button class="infoBtn" (click)="mainPage.addToWatchLater(item.node.id)">Add to plan to watch</button>
             }
-            @if (isPopupVisible){
-    <app-popup (close)="hidePopup()"></app-popup>
+        <br>
+        <br>
         }
-        <br>
-        <br>
-         }
          @else {
             <h1>Loading...</h1>
+         }
+         @if (mainPage.showSuccessPopup()){
+    <app-popup (close)="mainPage.showSuccessPopup.set(false)"></app-popup>
          }
         <button (click)="closeModal()">Close</button>
     </div>

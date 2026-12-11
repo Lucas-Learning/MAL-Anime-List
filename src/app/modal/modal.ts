@@ -13,16 +13,9 @@ import { ScorePopup } from '../score-popup/score-popup';
 export class Modal {
   constructor(protected mainPage: MainPage) {}
   @Output() close = new EventEmitter<void>();
-  isPopupVisible = false;
   isScorePopupVisible = false;
   closeModal(): void{
     this.close.emit();
-  }
-  showPopup(){
-    this.isPopupVisible = true;
-  }
-  hidePopup(){
-    this.isPopupVisible = false;
   }
   showScorePopup(status: string){
     this.mainPage.statusUpdating.set(status);

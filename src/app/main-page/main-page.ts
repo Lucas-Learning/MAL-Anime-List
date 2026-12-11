@@ -18,6 +18,7 @@ export class MainPage implements OnInit {
 
   //Signals
   statusUpdating = signal<string>('');
+  showSuccessPopup = signal<boolean>(false);
   searchTerm = signal<string>('');
   idCheck = signal<number>(0);
   deletedId = signal<number>(0);
@@ -81,6 +82,7 @@ export class MainPage implements OnInit {
       }
     }).subscribe({
       next: () =>{
+        this.showSuccessPopup.set(true);
         //Refreshes the anime list to show the updated status
         this.http.get<any>("http://localhost:3000/myanimelist/list", {
       headers: {
@@ -92,9 +94,11 @@ export class MainPage implements OnInit {
       },
       error: (error) => console.error(error)
   });
-      }
-    })
+      },
+      error: (error) => console.error(error)
+  })
   }
+  
   onSearch(event: Event){
     const input = event.target as HTMLInputElement;
     const filter = input.value.toLowerCase();
@@ -144,7 +148,8 @@ export class MainPage implements OnInit {
     })
     this.showModal();
   }
-  updateWatchingStatus(id: number, status: string, score: number, numWatchedEpisodes: number){
+  updateWatchingStatus(id: number, status: string, score: number){
+    let numWatchedEpisodes: number | undefined;
     const sessionId = this.authService.getSessionId();
     if (!sessionId) {
     console.error("No session ID found!");
@@ -152,9 +157,6 @@ export class MainPage implements OnInit {
     }
       if (status === 'completed' ){
         numWatchedEpisodes = this.animeInfo().num_episodes;  
-      }
-      else {
-        numWatchedEpisodes;
       }
     if(!id){
       console.error("No id provided!", id);
@@ -199,7 +201,7 @@ export class MainPage implements OnInit {
       }
     }).subscribe({
       next: () => {
-      
+      this.showSuccessPopup.set(true);
       //Refreshes the anime list to show the updated status
        this.http.get<any>("http://localhost:3000/myanimelist/list", {
       headers: {
